@@ -1,0 +1,24 @@
+loglevel = "info" # Other values include trace, debug, warn and error
+
+# which ptp network to participate in?
+sdo-id = 0
+domain = 0
+
+# By default statime adjusts the windows system clock, for which it needs to
+# run as administrator. Enable this to leave the system clock alone and only
+# take part in the PTP network with a virtual clock.
+#virtual-system-clock = true
+
+# Difference between TAI and UTC in seconds, used until a PTP master tells us
+# the actual value.
+#tai-offset = 37
+
+# Add one of these per network interface in your system. The interface name is
+# the name of the network connection as shown by `Get-NetAdapter` or `ipconfig`
+#[[port]]
+#interface = "Ethernet"
+#network-mode = "ipv4" #can also be ipv6
+
+# Enable this to be able to use statime-metrics-exporter
+#[observability]
+#observation-path = '\\.\pipe\statime-observe'

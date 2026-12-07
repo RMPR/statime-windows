@@ -1,0 +1,54 @@
+[package]
+name = "statime-windows"
+version = "0.5.0"
+edition = "2021"
+description = "Windows daemon for the Statime Precision Time Protocol library"
+readme = "README.md"
+license = "MIT"
+repository = "https://github.com/RMPR/statime-windows"
+rust-version = "1.69"
+publish = false
+
+[[bin]]
+name = "statime"
+path = "src/main.rs"
+
+[[bin]]
+name = "statime-metrics-exporter"
+path = "bin/statime-metrics-exporter.rs"
+
+# All dependencies are windows only, on other platforms this crate compiles
+# to stubs.
+[target.'cfg(windows)'.dependencies]
+statime = "0.5.0"
+
+clap = { version = "4.4.7", features = ["derive"] }
+tracing = "0.1.21"
+tracing-log = ">=0.1.0, <0.3.0"
+tracing-subscriber = { version = "0.3.0", default-features = false, features = ["std", "fmt", "ansi"] }
+hex = "0.4.3"
+log = "0.4.27"
+pin-project-lite = "0.2.13"
+toml = ">=0.5.0, <0.9.0"
+tokio = { version = "1.33", features = ["net", "rt-multi-thread", "time", "macros", "sync", "io-util"] }
+rand = { version = "0.8.5", default-features = false, features = ["std", "std_rng"] }
+serde = { version = "1.0.192", features = ["derive"] }
+serde_json = "1.0.111"
+
+socket2 = "0.6"
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Media",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_NetworkManagement_Ndis",
+    "Win32_Networking_WinSock",
+    "Win32_Security",
+    "Win32_System_IO",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Performance",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+] }
+
+[profile.release]
+debug = 2
