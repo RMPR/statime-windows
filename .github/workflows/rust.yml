@@ -34,18 +34,9 @@ jobs:
         env:
           RUST_BACKTRACE: 1
 
-  # The test that steps and steers the real system clock is ignored by default,
-  # as it needs administrator rights. The runners provide those.
-  steering:
-    name: Test system clock steering
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Run steering test
-        run: cargo test --locked -- --ignored --test-threads 1 --nocapture
-        env:
-          RUST_BACKTRACE: 1
+  # The test that steps and steers the real system clock (cargo test -- --ignored)
+  # is not run here: the runners are virtual machines whose clock is managed by
+  # their host, which makes the measurements unreliable.
 
   build:
     name: Build release
