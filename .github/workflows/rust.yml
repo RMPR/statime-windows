@@ -4,33 +4,63 @@ on:
   push:
     branches: [ main ]
   pull_request:
+  workflow_dispatch:
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  test:
-    name: Test (windows)
+  check:
+    name: Check style
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
-      - name: Check formatting
+      - name: Run cargo fmt
         run: cargo fmt --check
+      - name: Run cargo clippy
+        run: cargo clippy --locked --all-targets --all-features -- -D warnings
+
+  test:
+    name: Test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: dtolnay/rust-toolchain@stable
       - name: Run tests
         run: cargo test --locked
         env:
           RUST_BACKTRACE: 1
-      - name: Run cargo clippy
-        run: cargo clippy --locked --all-targets --all-features -- -D warnings
 
-  stub:
-    name: Build stub (linux)
-    runs-on: ubuntu-latest
+  # The test that steps and steers the real system clock is ignored by default,
+  # as it needs administrator rights. The runners provide those.
+  steering:
+    name: Test system clock steering
+    runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run steering test
+        run: cargo test --locked -- --ignored --test-threads 1 --nocapture
+        env:
+          RUST_BACKTRACE: 1
+
+  build:
+    name: Build release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
       - uses: dtolnay/rust-toolchain@stable
       - name: Build
-        run: cargo build --locked
+        run: cargo build --locked --release
+      - name: Upload binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: statime-windows
+          path: |
+            target/release/statime.exe
+            target/release/statime-metrics-exporter.exe
+            statime.toml.example
+          if-no-files-found: error
